@@ -1,0 +1,33 @@
+
+name: Extract App Source Code
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          unzip -q "edappadi-express-android-capacitor (3).zip" -d extracted
+          cp -a extracted/. .
+          rm -rf extracted
+          rm -f "edappadi-express-android-capacitor (3).zip"
+
+      - name: Save source files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Edappadi Express source code"
+            git push
+          fi
+          
